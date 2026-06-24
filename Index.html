@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FIA Constable MCQ Practice Portal</title>
+    <style>
+        :root {
+            --primary-color: #1a3a5f;
+            --success-color: #27ae60;
+            --danger-color: #c0392b;
+            --bg-color: #f5f7fa;
+            --card-bg: #ffffff;
+            --text-color: #2c3e50;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 30px 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-bottom: 25px;
+        }
+
+        header h1 { margin: 0; font-size: 28px; }
+        header p { margin: 10px 0 0 0; color: #bdc3c7; font-size: 16px; }
+
+        .scoreboard {
+            display: flex;
+            justify-content: space-around;
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .score.correct { color: var(--success-color); }
+        .score.wrong { color: var(--danger-color); }
+
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .tab-btn {
+            background-color: #e2e8f0;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #4a5568;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active, .tab-btn:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .quiz-section {
+            display: none;
+        }
+
+        .quiz-section.active {
+            display: block;
+        }
+
+        .qa-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+            transition: transform 0.2s;
+        }
+
+        .question {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #1a202c;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        @media(min-width: 768px) {
+            .options-grid { grid-template-columns: 1fr 1fr; }
+        }
+
+        .option-btn {
+            background-color: #f8fafc;
+            border: 2px solid #e2e8f0;
+            padding: 12px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 15px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .option-btn:hover:not([disabled]) {
+            background-color: #edf2f7;
+            border-color: #cbd5e0;
+        }
+
+        .option-btn.selected-correct {
+            background-color: #d4edda !important;
+            border-color: var(--success-color) !important;
+            color: #155724 !important;
+            font-weight: bold;
+        }
+
+        .option-btn.selected-wrong {
+            background-color: #f8d7da !important;
+            border-color: var(--danger-color) !important;
+            color: #721c24 !important;
+            font-weight: bold;
+        }
+
+        .option-btn.reveal-correct {
+            background-color: #d4edda !important;
+            border-color: var(--success-color) !important;
+            color: #155724 !important;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>FIA Constable Written Test Practice Portal</h1>
+        <p>100 Most Repeated Past Papers MCQs Simulator</p>
+    </header>
+
+    <div class="scoreboard">
+        <div class="score correct">Sahi Jawab: <span id="correct-count">0</span></div>
+        <div class="score wrong">Galat Jawab: <span id="wrong-count">0</span></div>
+    </div>
+
+    <div class="tabs" id="tabs-container"></div>
+    <div id="quiz-container"></div>
+</div>
+
+<script>
+    // 100 Questions Organized Data Source
+    const quizData = {
+        "fia-act": {
+            title: "FIA Act 1974",
+            questions: [
+                { q: "FIA kab bani thi?", o: ["14 August 1947", "13 January 1975", "23 March 1956", "11 September 1948"], a: 1 },
+                { q: "FIA kis ministry (wizarat) ke taht kaam karti hai?", o: ["Ministry of Defense", "Ministry of Foreign Affairs", "Ministry of Interior", "Ministry of IT"], a: 2 },
+                { q: "FIA ka headquarter kahan waqi hai?", o: ["Karachi", "Lahore", "Islamabad", "Rawalpindi"], a: 2 },
+                { q: "FIA ka sab se bara officer (Administrative Head) kaun hota hai?", o: ["Inspector General (IG)", "Director General (DG)", "Secretary Interior", "Chairman"], a: 1 },
+                { q: "FIA Act 1974 mein kul kitni sections (dafat) hain?", o: ["5 Sections", "10 Sections", "15 Sections", "20 Sections"], a: 1 },
+                { q: "FIA Act 1974 mein kul kitne schedules hain?", o: ["1 Schedule", "2 Schedules", "3 Schedules", "4 Schedules"], a: 0 },
+                { q: "FIA ka bunyadi maqsad kya hai?", o: ["Sarkari zameen ki hifazat", "Federal Crimes (smuggling, money laundering) ki investigation", "Traffic control", "Sarhad ki hifazat"], a: 1 },
+                { q: "FIA ke paas kis qanoon ke taht giraftari ka ikhtiyar hota hai?", o: ["Police Act 1861", "Criminal Procedure Code (CrPC)", "FIA Rules 1975", "National Security Act"], a: 1 },
+                { q: "Cyber Crime control karne ke liye FIA ka kaunsa wing kaam karta hai?", o: ["Anti-Corruption Wing", "Immigration Wing", "NR3C Wing", "Banking Crime Wing"], a: 2 },
+                { q: "Kya FIA Constable kisi mulzim ko bagair warrant ke giraftar kar sakta hai?", o: ["Ji han (agar jurm scheduled ho)", "Bilkul nahi", "Sirf DG ke order par", "Sirf court ke kehne par"], a: 0 }
+            ]
+        },
+        "pak-studies": {
+            title: "Pakistan Studies",
+            questions: [
+                { q: "Tehreek-e-Pakistan ke dauran Pakistan ka naam kis ne tajweez kiya?", o: ["Allama Iqbal", "Quaid-e-Azam", "Choudhary Rahmat Ali", "Sir Syed Ahmed Khan"], a: 2 },
+                { q: "Aeen-e-Pakistan (Constitution) mein ab tak kitne aeen ban chuke hain?", o: ["1 Aeen", "2 Aeen", "3 Aeen", "4 Aeen"], a: 2 },
+                { q: "Pakistan ka sab se pehla aeen kab nafiz hua?", o: ["23 March 1956", "14 August 1947", "8 June 1962", "14 August 1973"], a: 0 },
+                { q: "Quaid-e-Azam ne apne mashhoor 14 Points kab pesh kiye?", o: ["1920", "1929", "1930", "1940"], a: 1 },
+                { q: "Allama Iqbal ne apna mashhoor Khutba-e-Allahabad kab diya?", o: ["1928", "1930", "1935", "1938"], a: 1 },
+                { q: "Kardad-e-Lahore (Pakistan Resolution) kab pesh ki gayi?", o: ["23 March 1940", "14 August 1947", "3 June 1947", "25 December 1939"], a: 0 },
+                { q: "Pakistan aur Bharat ke darmiyan Mua'ahda-e-Tashkent kab hua?", o: ["1965", "1966", "1971", "1972"], a: 1 },
+                { q: "Sindh Taas Mua'ahda (Indus Waters Treaty) kab hua?", o: ["1950", "1955", "1960", "1965"], a: 2 },
+                { q: "Pakistan ka sab se bara military azaaz kaunsa hai?", o: ["Hilal-e-Jurat", "Sitara-e-Imtiaz", "Nishan-e-Haider", "Tamgha-e-Basalat"], a: 2 },
+                { q: "Sab se pehla Nishan-e-Haider kis ko mila?", o: ["Major Aziz Bhatti", "Captain Raja Sarwar Shaheed", "Havildar Lalak Jan", "Pilot Officer Rashid Minhas"], a: 1 },
+                { q: "Pakistan ki sab se bari jheel (Lake) konsi hai?", o: ["Saif-ul-Malook", "Keenjhar Jheel", "Manchar Jheel", "Attabad Jheel"], a: 2 },
+                { q: "Pakistan ka sab se bara dariya kaunsa hai?", o: ["Dariya-e-Ravi", "Dariya-e-Jhelum", "Dariya-e-Sindh (Indus)", "Dariya-e-Chenab"], a: 2 },
+                { q: "Pakistan aur Afghanistan ke darmiyan sarhad ko kya kehte hain?", o: ["Line of Control", "Radcliffe Line", "Durand Line", "24th Parallel"], a: 2 },
+                { q: "Pakistan ka sab se garam muqam kaunsa hai?", o: ["Multan", "Jacobabad / Turbat", "Sibi", "Karachi"], a: 1 },
+                { q: "Shahi Qila Lahore kis mughal badshah ne tameer karwaya?", o: ["Shah Jahan", "Babur", "Akbar", "Aurangzeb"], a: 2 },
+                { q: "Pakistan ka qaumi parinda kaunsa hai?", o: ["Shaheen", "Chakor", "Kabootar", "Toota"], a: 1 },
+                { q: "Pakistan ka qaumi janwar kaunsa hai?", o: ["Hiran", "Markhor", "Sher", "Unth"], a: 1 },
+                { q: "Pakistan ka pehla darulhukoomat (Capital) kaunsa shehar tha?", o: ["Islamabad", "Lahore", "Karachi", "Rawalpindi"], a: 2 },
+                { q: "Pakistan ke pehle Prime Minister kaun the?", o: ["Quaid-e-Azam", "Liaquat Ali Khan", "Khawaja Nazimuddin", "Ayub Khan"], a: 1 },
+                { q: "Gwadar Port Pakistan ne kis mulk se khareeda tha?", o: ["Iran", "Saudi Arabia", "Oman", "UAE"], a: 2 }
+            ]
+        },
+        "islamic-studies": {
+            title: "Islamic Studies",
+            questions: [
+                { q: "Islam ke pehle moazzin ka naam kya hai?", o: ["Hazrat Abu Bakr", "Hazrat Bilal Habshi", "Hazrat Ali", "Hazrat Umar"], a: 1 },
+                { q: "Ghazwa-e-Badr kab lari gayi?", o: ["1 Hijri", "2 Hijri", "3 Hijri", "4 Hijri"], a: 1 },
+                { q: "Quran-e-Pak ki sab se bari Surah konsi hai?", o: ["Surah Yaseen", "Surah Al-Baqarah", "Surah Al-Imran", "Surah Fatiha"], a: 1 },
+                { q: "Quran-e-Pak mein kul kitni manzilain hain?", o: ["5 Manzilain", "7 Manzilain", "30 Manzilain", "114 Manzilain"], a: 1 },
+                { q: "Zakat kab farz hui?", o: ["2 Hijri", "4 Hijri", "5 Hijri", "1 Hijri"], a: 0 },
+                { q: "Kis Sahabi ko 'Asadullah' ka laqab mila?", o: ["Hazrat Umar", "Hazrat Usman", "Hazrat Ali", "Hazrat Hamza"], a: 2 },
+                { q: "Khatam-an-Nabiyyin ka zikr kis Surah mein aaya hai?", o: ["Surah Al-Baqarah", "Surah Al-Ahzab", "Surah Al-Fateh", "Surah Yaseen"], a: 1 },
+                { q: "Makkah kab fatah hua tha?", o: ["6 Hijri", "8 Hijri", "10 Hijri", "5 Hijri"], a: 1 },
+                { q: "Kis nabi/sahabi ko 'Saifullah' (Allah ki Talwar) kaha jata hai?", o: ["Hazrat Ali", "Hazrat Hamza", "Hazrat Khalid Bin Waleed", "Hazrat Saad bin Abi Waqas"], a: 2 },
+                { q: "Umm-ul-Momineen kis ko kaha jata hai?", o: ["Huzoor (PBUH) ke betiyon ko", "Huzoor (PBUH) ki azwaj-e-mutahrat ko", "Hazrat Fatima ko", "Makkah ki khawateen ko"], a: 1 },
+                { q: "Hazrat Muhammad (PBUH) ne kul kitne Hajj kiye?", o: ["1 Hajj", "2 Hajj", "3 Hajj", "4 Hajj"], a: 0 },
+                { q: "Quran-e-Pak ka sab se pehla tarjuma kis zaban mein hua tha?", o: ["Urdu", "Persian", "Sindhi", "English"], a: 2 },
+                { q: "Torat kis Nabi par nazil hui?", o: ["Hazrat Isa", "Hazrat Musa", "Hazrat Dawud", "Hazrat Ibrahim"], a: 1 },
+                { q: "Injeel kis Nabi par nazil hui?", o: ["Hazrat Isa", "Hazrat Musa", "Hazrat Dawud", "Hazrat Muhammad (PBUH)"], a: 0 },
+                { q: "Zaboor kis Nabi par nazil hui?", o: ["Hazrat Musa", "Hazrat Dawud", "Hazrat Isa", "Hazrat Nooh"], a: 1 },
+                { q: "Arkan-e-Islam mein teesra rukan kaunsa hai?", o: ["Namaz", "Zakat", "Roza", "Hajj"], a: 2 },
+                { q: "Kis Sahabi ko 'Zun-Noorain' kaha jata hai?", o: ["Hazrat Abu Bakr", "Hazrat Umar", "Hazrat Usman", "Hazrat Ali"], a: 2 },
+                { q: "Namaz-e-Janaza mein kitni takbeerat hoti hain?", o: ["2 Takbeerat", "3 Takbeerat", "4 Takbeerat", "5 Takbeerat"], a: 2 },
+                { q: "Ghazwa-e-Uhud mein musalmano ke sarsail (commander) kaun the?", o: ["Hazrat Khalid bin Waleed", "Hazrat Muhammad (PBUH)", "Hazrat Hamza", "Hazrat Ali"], a: 1 },
+                { q: "Quran-e-Pak ki kis Surah mein Bismillah do baar aayi hai?", o: ["Surah Al-Naml", "Surah Al-Tawbah", "Surah Al-Baqarah", "Surah Al-Rahman"], a: 0 }
+            ]
+        },
+        "general-knowledge": {
+            title: "General Knowledge",
+            questions: [
+                { q: "Dunya ka sab se chota mulk raqbe ke lihaz se kaunsa hai?", o: ["Monaco", "Maldives", "Vatican City", "Malta"], a: 2 },
+                { q: "Suez Canal kis mulk mein waqi hai?", o: ["Saudi Arabia", "Turkey", "Egypt (Misr)", "Iran"], a: 2 },
+                { q: "Dunya ki sab se unchi choti (Mountain Peak) konsi hai?", o: ["K2", "Nanga Parbat", "Mount Everest", "Broad Peak"], a: 2 },
+                { q: "Dunya ka sab se bara samundari jazira (Island) kaunsa hai?", o: ["Sri Lanka", "Greenland", "Madagascar", "Sumatra"], a: 2 },
+                { q: "International Court of Justice (ICJ) ka headquarter kahan hai?", o: ["New York", "London", "The Hague (Netherlands)", "Paris"], a: 2 },
+                { q: "'White House' kis mulk ke sadar ki sarkari rihaish gah hai?", o: ["UK", "France", "USA", "Canada"], a: 2 },
+                { q: "Dunya ka sab se bara barafani sehra (Cold Desert) kaunsa hai?", o: ["Gobi Desert", "Sahara Desert", "Antarctica", "Atacama"], a: 2 },
+                { q: "'Pentagon' kya hai aur kahan hai?", o: ["China ka space center", "America ka defense department headquarter", "Russia ki parliament", "UK ki university"], a: 1 },
+                { q: "Dunya ki sab se purani khabarnisa agency (News Agency) konsi hai?", o: ["Reuters", "AFP", "BBC", "CNN"], a: 1 },
+                { q: "Turkey (Turkiye) ka darulhukoomat (Capital) kya hai?", o: ["Istanbul", "Ankara", "Antalya", "Izmir"], a: 1 },
+                { q: "Japan ki currency ka naam kya hai?", o: ["Dollar", "Yuan", "Yen", "Euro"], a: 2 },
+                { q: "Dunya ka sab se lamba pull (Bridge) kis mulk mein hai? ", o: ["USA", "Japan", "China", "Germany"], a: 2 },
+                { q: "China ke maseeh-e-inquilab (Founder) kis ko kaha jata hai?", o: ["Xi Jinping", "Mao Zedong", "Deng Xiaoping", "Sun Yat-sen"], a: 1 },
+                { q: "'Statue of Liberty' kis shehar mein waqi hai?", o: ["Paris", "London", "New York", "Washington D.C."], a: 2 },
+                { q: "SAARC ka headquarter kis shehar mein hai?", o: ["New Delhi", "Islamabad", "Kathmandu", "Dhaka"], a: 2 },
+                { q: "INTERPOL (International Police) ka headquarter kahan hai?", o: ["London", "Lyon (France)", "New York", "Geneva"], a: 1 },
+                { q: "Dunya mein sab se zyada aabaadi kis mulk ki hai?", o: ["China", "India", "USA", "Indonesia"], a: 1 },
+                { q: "OPEC kis cheez ki tanzeem hai?", o: ["Nuclear Energy", "Oil producing countries", "Human Rights", "World Trade"], a: 1 },
+                { q: "Nobel Prize kul kitne shobo (fields) mein diya jata hai?", o: ["4 Fields", "5 Fields", "6 Fields", "7 Fields"], a: 2 },
+                { q: "Dunya ka sab se gehra muqam (Deepest Point) kaunsa hai?", o: ["Java Trench", "Mariana Trench", "Puerto Rico Trench", "Caspian Sea"], a: 1 }
+            ]
+        },
+        "computer-it": {
+            title: "Computer Basics",
+            questions: [
+                { q: "Computer mein 'Cut' karne ki shortcut key kya hai?", o: ["Ctrl + C", "Ctrl + V", "Ctrl + X", "Ctrl + Z"], a: 2 },
+                { q: "Computer mein 'Paste' karne ki shortcut key kya hai?", o: ["Ctrl + P", "Ctrl + V", "Ctrl + S", "Ctrl + Shift"], a: 1 },
+                { q: "WWW stands for ________?", o: ["World Wide Web", "World Wide Word", "Wide Web World", "World Wireless Web"], a: 0 },
+                { q: "HTML ki full form kya hai?", o: ["HyperText Multi Language", "HyperText Markup Language", "HighText Machine Language", "Hyperlink Text Markup"], a: 1 },
+                { q: "URL ka kya matlab hota hai?", o: ["Unique Resource Locator", "Uniform Resource Locator", "Universal Radio Link", "United Resource Line"], a: 1 },
+                { q: "Computer ki temporary memory konsi hoti hai?", o: ["ROM", "Hard Disk", "RAM", "SSD"], a: 2 },
+                { q: "Computer ki permanent memory konsi hoti hai?", o: ["RAM", "ROM", "Cache", "Virtual Memory"], a: 1 },
+                { q: "1 Megabyte (MB) mein kitne Kilobytes (KB) hote hain?", o: ["1000 KB", "1024 KB", "512 KB", "2048 KB"], a: 1 },
+                { q: "MS Word mein poora document select karne ki shortcut key kya hai?", o: ["Ctrl + S", "Ctrl + A", "Ctrl + Alt + A", "Ctrl + F"], a: 1 },
+                { q: "Keyboard par kul kitni Function Keys (F1, F2...) hoti hain?", o: ["10 keys", "12 keys", "15 keys", "8 keys"], a: 1 },
+                { q: "Operating System (OS) ki ek misal dain.", o: ["MS Word", "Google Chrome", "Windows", "Excel"], a: 2 },
+                { q: "PDF ka full form kya hai?", o: ["Printable Document File", "Portable Document Format", "Private Data File", "Personal Document Folder"], a: 1 },
+                { q: "E-mail mein 'BCC' ka kya matlab hota hai?", o: ["Basic Carbon Copy", "Blind Carbon Copy", "Backup Carbon Copy", "Blind Code Copy"], a: 1 },
+                { q: "Excel mein formula hamesha kis nishan se shuru hota hai?", o: ["+", "@", "=", "$"], a: 2 },
+                { q: "USB stands for ________?", o: ["Universal Serial Bus", "United Serial Bus", "Universal Smart Boot", "Ultra Speed Bus"], a: 0 }
+            ]
+        },
+        "science-math": {
+            title: "Science & Math",
+            questions: [
+                { q: "Insaan ke jism mein kul kitni haddiyan hoti hain?", o: ["300", "206", "180", "250"], a: 1 },
+                { q: "Suraj ki roshni dunya tak pahunchne mein kitna waqt leti hai?", o: ["5 Minutes", "8 Minute 20 Second", "12 Minutes", "2 Minutes"], a: 1 },
+                { q: "Paani ka chemical formula kya hai?", o: ["CO2", "H2O", "NaCl", "O2"], a: 1 },
+                { q: "Insaani jism ka normal temperature kitna hota hai?", o: ["98.6°F", "37°F", "100°F", "96.4°F"], a: 0 },
+                { q: "Vitamin C ki kami se konsi bimari hoti hai?", o: ["Beriberi", "Rickets", "Scurvy", "Night Blindness"], a: 2 },
+                { q: "Zameen ke atmosphere mein sab se zyada konsi gas paayi jaati hai?", o: ["Oxygen", "Hydrogen", "Nitrogen", "Carbon Dioxide"], a: 2 },
+                { q: "Dunya par sab se bhari gas konsi hai?", o: ["Oxygen", "Radon", "Helium", "Nitrogen"], a: 1 },
+                { q: "Suraj ke sab se kareeb kaunsa planet (Siyara) hai?", o: ["Venus", "Earth", "Mercury", "Mars"], a: 2 },
+                { q: "Insaan ke khoon (Blood) ko saaf karne ka kaam jism ka kaunsa hissa karta hai?", o: ["Dil", "Khatarnak Liver", "Kidneys (Gurde)", "Phephre"], a: 2 },
+                { q: "Sound (Aawaz) ki raftaar sab se zyada kis cheez mein hoti hai?", o: ["Hawa", "Paani", "Solid (Steel/Iron)", "Vacuum"], a: 2 },
+                { q: "Find the Value: 10% of 500 = ____?", o: ["10", "50", "100", "5"], a: 1 },
+                { q: "Agar ek kisaan 5 din mein 20 drakht ugata hai, toh wo 10 din mein kitne drakht ugaye ga?", o: ["30", "40", "50", "60"], a: 1 },
+                { q: "Solve: 5 + 5 x 5 = ____?", o: ["50", "30", "45", "25"], a: 1 },
+                { q: "Dunya ka sab se halka element (Lightest Element) kaunsa hai?", o: ["Oxygen", "Helium", "Hydrogen", "Lithium"], a: 2 },
+                { q: "Baraf paani par kyun tairti hai?", o: ["Kyunke baraf garam hoti hai", "Kyunke baraf ki density paani se kam hoti hai", "Kyunke baraf bhari hoti hai", "Kyunke paani ruka hota hai"], a: 1 }
+            ]
+        }
+    };
+
+    let correctScore = 0;
+    let wrongScore = 0;
+
+    const tabsContainer = document.getElementById('tabs-container');
+    const quizContainer = document.getElementById('quiz-container');
+    // UI Initializer
+    function initQuiz() {
+        let isFirst = true;
+        
+        for (const [key, category] of Object.entries(quizData)) {
+            // Create Tabs Buttons
+            const btn = document.createElement('button');
+            btn.className = `tab-btn ${isFirst ? 'active' : ''}`;
+            btn.innerText = category.title;
+            btn.onclick = () => switchTab(key, btn);
+            tabsContainer.appendChild(btn);
+
+            // Create Quiz Sections
+            const section = document.createElement('div');
+            section.className = `quiz-section ${isFirst ? 'active' : ''}`;
+            section.id = `sec-${key}`;
+
+            category.questions.forEach((qObj, index) => {
+                const card = document.createElement('div');
+                card.className = 'qa-card';
+
+                const qDiv = document.createElement('div');
+                qDiv.className = 'question';
+                qDiv.innerText = `Q${index + 1}: ${qObj.q}`;
+                card.appendChild(qDiv);
+
+                const optGrid = document.createElement('div');
+                optGrid.className = 'options-grid';
+
+                qObj.o.forEach((option, optIdx) => {
+                    const optBtn = document.createElement('button');
+                    optBtn.className = 'option-btn';
+                    optBtn.innerText = option;
+                    optBtn.onclick = () => checkAnswer(optBtn, optIdx, qObj.a, optGrid);
+                    optGrid.appendChild(optBtn);
+                });
+
+                card.appendChild(optGrid);
+                section.appendChild(card);
+            });
+
+            quizContainer.appendChild(section);
+            isFirst = false;
+        }
+    }
+
+    function switchTab(catKey, btnElement) {
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelectorAll('.quiz-section').forEach(sec => sec.classList.remove('active'));
+        
+        btnElement.classList.add('active');
+        document.getElementById(`sec-${catKey}`).classList.add('active');
+    }
+
+    function checkAnswer(btn, selectedIdx, correctIdx, gridElement) {
+        const buttons = gridElement.querySelectorAll('.option-btn');
+        
+        // Disable all buttons in this question card after selection
+        buttons.forEach(b => b.setAttribute('disabled', 'true'));
+
+        if (selectedIdx === correctIdx) {
+            btn.classList.add('selected-correct');
+            correctScore++;
+            document.getElementById('correct-count').innerText = correctScore;
+        } else {
+            btn.classList.add('selected-wrong');
+            buttons[correctIdx].classList.add('reveal-correct');
+            wrongScore++;
+            document.getElementById('wrong-count').innerText = wrongScore;
+        }
+    }
+
+    window.onload = initQuiz;
+</script>
+
+</body>
+</html>
+
+    // UI 
